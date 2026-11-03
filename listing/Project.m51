@@ -1,0 +1,238 @@
+BL51 BANKED LINKER/LOCATER V6.22                                                        11/03/2026  17:19:39  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22, INVOKED BY:
+E:\DANPIANJI\KEIL_MDK\C51\BIN\BL51.EXE ..\output\main.obj, ..\output\Delay.obj, ..\output\Display.obj TO ..\output\Proje
+>> ct PRINT (..\listing\Project.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  ..\output\main.obj (MAIN)
+  ..\output\Delay.obj (DELAY)
+  ..\output\Display.obj (DISPLAY)
+  E:\DANPIANJI\KEIL_MDK\C51\LIB\C51S.LIB (?C_STARTUP)
+  E:\DANPIANJI\KEIL_MDK\C51\LIB\C51S.LIB (?C?IMUL)
+  E:\DANPIANJI\KEIL_MDK\C51\LIB\C51S.LIB (?C?UIDIV)
+  E:\DANPIANJI\KEIL_MDK\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  ..\output\Project (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0007H     UNIT         _DATA_GROUP_
+            DATA    000FH     0004H     UNIT         ?DT?DISPLAY
+            IDATA   0013H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     008CH     UNIT         ?C_C51STARTUP
+            CODE    008FH     0067H     UNIT         ?C?LIB_CODE
+            CODE    00F6H     0039H     UNIT         ?PR?DISPLAY_SCAN?DISPLAY
+            CODE    012FH     0037H     UNIT         ?PR?_DISPLAY_SHOWNUMBER?DISPLAY
+            CODE    0166H     0031H     UNIT         ?PR?MAIN?MAIN
+            CODE    0197H     001EH     UNIT         ?PR?_DELAY_MS?DELAY
+            CODE    01B5H     0018H     UNIT         ?PR?_DISPLAY_POW?DISPLAY
+            CODE    01CDH     0013H     UNIT         ?PR?_DISPLAY_SETDIGIT?DISPLAY
+            CODE    01E0H     0011H     UNIT         ?PR?_DELAY_US?DELAY
+            CODE    01F1H     000AH     UNIT         ?CO?DISPLAY
+            CODE    01FBH     0007H     UNIT         ?PR?DISPLAY_INIT?DISPLAY
+            CODE    0202H     0007H     UNIT         ?C_INITSEG
+
+
+
+OVERLAY MAP OF MODULE:   ..\output\Project (MAIN)
+
+
+SEGMENT                                   DATA_GROUP 
+  +--> CALLED SEGMENT                   START    LENGTH
+-------------------------------------------------------
+?C_C51STARTUP                           -----    -----
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN                           0008H    0003H
+BL51 BANKED LINKER/LOCATER V6.22                                                      11/03/2026  17:19:39  PAGE 2
+
+
+  +--> ?PR?DISPLAY_INIT?DISPLAY
+  +--> ?PR?_DISPLAY_SHOWNUMBER?DISPLAY
+  +--> ?PR?DISPLAY_SCAN?DISPLAY
+
+?PR?_DISPLAY_SHOWNUMBER?DISPLAY         000BH    0003H
+  +--> ?PR?_DISPLAY_POW?DISPLAY
+
+?PR?_DISPLAY_POW?DISPLAY                000EH    0001H
+
+?PR?DISPLAY_SCAN?DISPLAY                000BH    0001H
+  +--> ?CO?DISPLAY
+  +--> ?PR?_DELAY_MS?DELAY
+
+
+
+SYMBOL TABLE OF MODULE:  ..\output\Project (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  C:0166H         PUBLIC        main
+  -------         PROC          MAIN
+  -------         DO            
+  D:0008H         SYMBOL        i
+  D:0009H         SYMBOL        num
+  -------         ENDDO         
+  C:0166H         LINE#         7
+  C:0166H         LINE#         8
+  C:0166H         LINE#         13
+  C:0169H         LINE#         15
+  C:0169H         LINE#         16
+  C:0169H         LINE#         18
+  C:016EH         LINE#         19
+  C:016EH         LINE#         21
+  C:0175H         LINE#         24
+  C:0178H         LINE#         25
+  C:0178H         LINE#         26
+  C:017BH         LINE#         27
+  C:0184H         LINE#         28
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        DELAY
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  C:0197H         PUBLIC        _Delay_ms
+  C:01E0H         PUBLIC        _Delay_us
+  -------         PROC          _DELAY_US
+  D:0006H         SYMBOL        us
+  -------         DO            
+  D:0006H         SYMBOL        i
+  -------         ENDDO         
+  C:01E0H         LINE#         3
+  C:01E0H         LINE#         4
+  C:01E0H         LINE#         6
+  C:01F0H         LINE#         7
+BL51 BANKED LINKER/LOCATER V6.22                                                      11/03/2026  17:19:39  PAGE 3
+
+
+  -------         ENDPROC       _DELAY_US
+  -------         PROC          _DELAY_MS
+  D:0006H         SYMBOL        ms
+  -------         DO            
+  D:0006H         SYMBOL        i
+  D:0004H         SYMBOL        j
+  -------         ENDDO         
+  C:0197H         LINE#         9
+  C:0197H         LINE#         10
+  C:0197H         LINE#         12
+  C:01A0H         LINE#         13
+  C:01B4H         LINE#         14
+  -------         ENDPROC       _DELAY_MS
+  -------         ENDMOD        DELAY
+
+  -------         MODULE        DISPLAY
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  D:00B0H         PUBLIC        P3
+  D:00A8H         PUBLIC        IE
+  D:00B8H         PUBLIC        IP
+  C:01F1H         PUBLIC        seg_table
+  D:0098H         PUBLIC        SCON
+  D:0088H         PUBLIC        TCON
+  C:00F6H         PUBLIC        Display_Scan
+  C:012FH         PUBLIC        _Display_ShowNumber
+  C:01FBH         PUBLIC        Display_Init
+  D:000FH         PUBLIC        disp_buf
+  C:01CDH         PUBLIC        _Display_SetDigit
+  D:00C8H         PUBLIC        T2CON
+  C:01B5H         SYMBOL        _Display_Pow
+  D:00D0H         PUBLIC        PSW
+  -------         PROC          DISPLAY_INIT
+  C:01FBH         LINE#         19
+  C:01FBH         LINE#         20
+  C:01FBH         LINE#         21
+  C:01FEH         LINE#         22
+  C:0201H         LINE#         23
+  -------         ENDPROC       DISPLAY_INIT
+  -------         PROC          DISPLAY_SCAN
+  -------         DO            
+  D:000BH         SYMBOL        i
+  -------         ENDDO         
+  C:00F6H         LINE#         25
+  C:00F6H         LINE#         26
+  C:00F6H         LINE#         28
+  C:00F9H         LINE#         29
+  C:00F9H         LINE#         30
+  C:0105H         LINE#         31
+  C:011BH         LINE#         32
+  C:0122H         LINE#         33
+  C:0125H         LINE#         34
+  C:012EH         LINE#         35
+  -------         ENDPROC       DISPLAY_SCAN
+  -------         PROC          _DISPLAY_SETDIGIT
+  D:0007H         SYMBOL        position
+BL51 BANKED LINKER/LOCATER V6.22                                                      11/03/2026  17:19:39  PAGE 4
+
+
+  D:0005H         SYMBOL        num
+  C:01CDH         LINE#         37
+  C:01CDH         LINE#         38
+  C:01CDH         LINE#         39
+  C:01D9H         LINE#         40
+  C:01D9H         LINE#         41
+  C:01DFH         LINE#         42
+  C:01DFH         LINE#         43
+  -------         ENDPROC       _DISPLAY_SETDIGIT
+  -------         PROC          _DISPLAY_SHOWNUMBER
+  D:000BH         SYMBOL        num
+  -------         DO            
+  D:000DH         SYMBOL        i
+  -------         ENDDO         
+  C:012FH         LINE#         46
+  C:0133H         LINE#         47
+  C:0133H         LINE#         49
+  C:0136H         LINE#         50
+  C:0136H         LINE#         52
+  C:015CH         LINE#         53
+  C:0165H         LINE#         54
+  -------         ENDPROC       _DISPLAY_SHOWNUMBER
+  -------         PROC          _DISPLAY_POW
+  D:000EH         SYMBOL        base
+  D:0001H         SYMBOL        exp
+  -------         DO            
+  D:0006H         SYMBOL        result
+  -------         ENDDO         
+  C:01B5H         LINE#         56
+  C:01B9H         LINE#         57
+  C:01B9H         LINE#         58
+  C:01BDH         LINE#         59
+  C:01C3H         LINE#         60
+  C:01CCH         LINE#         61
+  C:01CCH         LINE#         62
+  -------         ENDPROC       _DISPLAY_POW
+  -------         ENDMOD        DISPLAY
+
+  -------         MODULE        ?C?IMUL
+  C:008FH         PUBLIC        ?C?IMUL
+  -------         ENDMOD        ?C?IMUL
+
+  -------         MODULE        ?C?UIDIV
+  C:00A1H         PUBLIC        ?C?UIDIV
+  -------         ENDMOD        ?C?UIDIV
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?_DELAY_US?DELAY
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?_DISPLAY_SETDIGIT?DISPLAY
+
+Program Size: data=20.0 xdata=0 code=521
+LINK/LOCATE RUN COMPLETE.  2 WARNING(S),  0 ERROR(S)

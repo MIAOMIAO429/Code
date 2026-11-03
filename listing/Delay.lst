@@ -1,0 +1,38 @@
+C51 COMPILER V9.54   DELAY                                                                 11/03/2026 17:02:15 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE DELAY
+OBJECT MODULE PLACED IN ..\output\Delay.obj
+COMPILER INVOKED BY: E:\danpianji\Keil_MDK\C51\BIN\C51.EXE ..\Hardware\Delay.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\..\Cod
+                    -e;..\Hardware) DEBUG OBJECTEXTEND PRINT(..\listing\Delay.lst) OBJECT(..\output\Delay.obj)
+
+line level    source
+
+   1          #include "Delay.h"
+   2          
+   3          void Delay_us(unsigned int us)
+   4          {
+   5   1          unsigned int i;
+   6   1          for(i = us; i > 0; i--);
+   7   1      }
+   8          
+   9          void Delay_ms(unsigned int ms)
+  10          {
+  11   1              unsigned int i,j;
+  12   1              for(i = ms; i > 0; i--)
+  13   1                      for(j = 110; j > 0; j--);
+  14   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     47    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
