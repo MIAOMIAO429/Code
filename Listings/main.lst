@@ -1,0 +1,215 @@
+C51 COMPILER V9.54   MAIN                                                                  12/10/2026 17:17:16 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN ..\Output\main.obj
+COMPILER INVOKED BY: E:\danpianji\Keil_MDK\C51\BIN\C51.EXE ..\User\main.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\Hardware;..
+                    -\System;..\User) DEBUG OBJECTEXTEND PRINT(..\Listings\main.lst) OBJECT(..\Output\main.obj)
+
+line level    source
+
+   1          /*******************************************************************************
+   2           * AD/DA 转换实验（MCP3201 + TLC5615）
+   3           * 单片机型号：STC15W4K32S4（内部 IRC 主时钟，11.0592 MHz，1T）
+   4           * 开发环境：Keil uVision5 + Proteus 仿真
+   5           *
+   6           * 硬件连接（与 Proteus 原理图一致）：
+   7           *   ADC MCP3201：CLK → P0.0，DOUT(DAT) → P0.1，CS(ADCS) → P0.2
+   8           *   DAC TLC5615：CLK → P0.0，DIN(DAT)  → P0.1，CS(DACS) → P0.3
+   9           *   按键 K1~K4 →  P3.0 ~ P3.3（独立按键，一端接地，按下为低电平）
+  10           *   LCD1602  数据口 D0~D7 → P2.0 ~ P2.7
+  11           *               RS → P4.1，RW → P4.2，E(EN) → P4.4
+  12           *
+  13           * 功能：
+  14           *   K1：设定输出电压 0.00V
+  15           *   K2：设定输出电压 2.50V
+  16           *   K3：输出电压 +0.10V（上限 5.00V）
+  17           *   K4：输出电压 -0.10V（下限 0.00V）
+  18           *   单片机通过 TLC5615 输出对应模拟电压，同时用 MCP3201 采集回读电压，
+  19           *   LCD1602 第一行显示设定电压与 DAC 数字量，第二行显示回读电压与 ADC 数字量�
+             -�
+  20           ******************************************************************************/
+  21          
+  22          #include <STC15F2K60S2.H>
+  23          #include "Delay.h"
+  24          #include "LCD1602.h"
+  25          
+  26          typedef unsigned char u8;
+  27          typedef unsigned int  u16;
+  28          typedef unsigned long u32;
+  29          
+  30          /* 独立按键 */
+  31          sbit K1 = P3^0;
+  32          sbit K2 = P3^1;
+  33          sbit K3 = P3^2;
+  34          sbit K4 = P3^3;
+  35          
+  36          /* AD/DA 共用的时钟与数据线（MCP3201 与 TLC5615 分时复用） */
+  37          sbit CLK  = P0^0;   /* 串行时钟 */
+  38          sbit DAT  = P0^1;   /* 串行数据（读 ADC / 写 DAC） */
+  39          sbit ADCS = P0^2;   /* MCP3201 片选（低有效） */
+  40          sbit DACS = P0^3;   /* TLC5615 片选（低有效） */
+  41          
+  42          u8  key = 0;    /* 当前按键编号 1~4，无键按下为 0 */
+  43          u16 vo  = 0;    /* 设定输出电压，单位 0.01V（0~500 对应 0.00~5.00V） */
+  44          u16 dac = 0;    /* 送给 TLC5615 的数字量 0~1023 */
+  45          u16 adc = 0;    /* MCP3201 采集值 0~4095 */
+  46          u16 vi  = 0;    /* 回读输入电压，单位 0.01V */
+  47          
+  48          /**
+  49            * @brief  按键扫描（状态变化法消抖）
+  50            *         静态局部变量 mk1~mk4 记录上一次按键电平，
+  51            *         仅当"上次为高、本次为低"时认为按键被按下，返回 1~4；
+  52            *         按键释放后需再次按下才会返回新值，避免一次按住反复触发。
+  53            * @param  无
+C51 COMPILER V9.54   MAIN                                                                  12/10/2026 17:17:16 PAGE 2   
+
+  54            * @retval 0 无有效按键；1=K1；2=K2；3=K3；4=K4
+  55            */
+  56          u8 GetKey(void)
+  57          {
+  58   1              static u8 mk1 = 1, mk2 = 1, mk3 = 1, mk4 = 1;
+  59   1              u8 k = 0;
+  60   1              if ((mk1 == 1) && (K1 == 0)) k = 1;
+  61   1              if ((mk2 == 1) && (K2 == 0)) k = 2;
+  62   1              if ((mk3 == 1) && (K3 == 0)) k = 3;
+  63   1              if ((mk4 == 1) && (K4 == 0)) k = 4;
+  64   1              mk1 = K1; mk2 = K2; mk3 = K3; mk4 = K4;
+  65   1              return k;
+  66   1      }
+  67          
+  68          /**
+  69            * @brief  读取 MCP3201（12 位 SPI ADC）
+  70            *         拉低 ADCS 启动转换，随后在时钟上升沿逐位读取数据，
+  71            *         共读 15 个时钟（1 个无效位 + 12 数据位 + 2 个冗余位），
+  72            *         最后取低 12 位作为有效结果。
+  73            * @param  无
+  74            * @retval 12 位 ADC 采样值 0~4095
+  75            */
+  76          u16 MCP3201(void)
+  77          {
+  78   1              u8  i;
+  79   1              u16 x = 0;
+  80   1      
+  81   1              CLK  = 0;
+  82   1              DAT  = 1;       /* 释放数据线，切换为准双向口输入状态 */
+  83   1              ADCS = 0;       /* 拉低片选，启动一次转换 */
+  84   1              for (i = 0; i < 15; i++)
+  85   1              {
+  86   2                      CLK = 1;
+  87   2                      x <<= 1;
+  88   2                      if (DAT == 1) x++;
+  89   2                      CLK = 0;
+  90   2              }
+  91   1              ADCS = 1;       /* 拉高片选，结束本次读取 */
+  92   1              return (x & 0x0FFF);
+  93   1      }
+  94          
+  95          /**
+  96            * @brief  向 TLC5615（10 位 SPI DAC）写入数据
+  97            *         12 位串行帧：先发送 10 位数据（高位在前），再补 2 个 0。
+  98            *         数据在时钟上升沿移入，片选拉高后锁存并输出模拟量。
+  99            * @param  j 要输出的数字量 0~1023
+ 100            * @retval 无
+ 101            */
+ 102          void TLC5615(u16 j)
+ 103          {
+ 104   1              u8 i;
+ 105   1      
+ 106   1              CLK  = 0;
+ 107   1              DACS = 0;           /* 拉低片选 */
+ 108   1              j <<= 6;            /* 10 位数据左移 6 位，对齐到高 10 位 */
+ 109   1              for (i = 0; i < 12; i++)
+ 110   1              {
+ 111   2                      DAT = (j & 0x8000) ? 1 : 0;  /* 先输出当前最高位 */
+ 112   2                      j <<= 1;
+ 113   2                      CLK = 0;
+ 114   2                      CLK = 1;        /* 上升沿将数据移入 TLC5615 */
+ 115   2              }
+C51 COMPILER V9.54   MAIN                                                                  12/10/2026 17:17:16 PAGE 3   
+
+ 116   1              CLK  = 0;
+ 117   1              DACS = 1;           /* 拉高片选，锁存并输出模拟量 */
+ 118   1      }
+ 119          
+ 120          /**
+ 121            * @brief  在 LCD1602 指定位置显示电压值，格式为 X.XX
+ 122            * @param  line 行号（1 或 2）
+ 123            * @param  col  起始列号（1~16）
+ 124            * @param  v    电压值，单位 0.01V（0~500 对应 0.00~5.00V）
+ 125            * @retval 无
+ 126            */
+ 127          void LCD_ShowVolt(u8 line, u8 col, u16 v)
+ 128          {
+ 129   1              LCD_ShowChar(line, col,     '0' + v / 100);
+ 130   1              LCD_ShowChar(line, col + 1, '.');
+ 131   1              LCD_ShowChar(line, col + 2, '0' + (v / 10) % 10);
+ 132   1              LCD_ShowChar(line, col + 3, '0' + v % 10);
+ 133   1      }
+ 134          
+ 135          /**
+ 136            * @brief  主程序入口
+ 137            *         完成 IO 口初始化、LCD 初始化后进入死循环：
+ 138            *           - 扫描按键，修改设定输出电压 vo；
+ 139            *           - 将 vo 换算为数字量写入 TLC5615 输出模拟电压；
+ 140            *           - 用 MCP3201 采集回读电压，换算为实际电压值；
+ 141            *           - LCD1602 实时刷新显示。
+ 142            * @param  无
+ 143            * @retval 无
+ 144            */
+ 145          void main(void)
+ 146          {
+ 147   1              P0M0 = 0x0D; P0M1 = 0x00;    /* P0.0/0.2/0.3 推挽输出，P0.1 准双向(数据线) */
+ 148   1              P2M0 = 0xFF; P2M1 = 0x00;    /* P2 推挽输出 → LCD 数据总线 */
+ 149   1              P3M0 = 0x00; P3M1 = 0x00;    /* P3 准双向 → 按键输入 */
+ 150   1              P4M0 |= 0x16; P4M1 &= ~0x16; /* P4.1(RS)/P4.2(RW)/P4.4(E) 推挽 */
+ 151   1      
+ 152   1              LCD_Init();
+ 153   1              LCD_ShowString(1, 1, "VO=     DAC=    ");
+ 154   1              LCD_ShowString(2, 1, "VI=     ADC=    ");
+ 155   1      
+ 156   1              while (1)
+ 157   1              {
+ 158   2                      key = GetKey();
+ 159   2                      if (key > 0)
+ 160   2                      {
+ 161   3                              switch (key)
+ 162   3                              {
+ 163   4                                      case 1: vo = 0;               break;   /* K1：0.00V */
+ 164   4                                      case 2: vo = 250;             break;   /* K2：2.50V */
+ 165   4                                      case 3: if (vo <= 490) vo += 10; break; /* K3：+0.10V */
+ 166   4                                      case 4: if (vo >= 10)  vo -= 10; break; /* K4：-0.10V */
+ 167   4                              }
+ 168   3                      }
+ 169   2      
+ 170   2                      dac = (u16)(((u32)vo * 1024) / 500);
+ 171   2                      if (dac > 1023) dac = 1023;
+ 172   2                      TLC5615(dac);
+ 173   2      
+ 174   2                      adc = MCP3201();
+ 175   2                      vi  = (u16)(((u32)adc * 500) / 4095);
+ 176   2      
+ 177   2                      LCD_ShowVolt(1, 4,  vo);
+C51 COMPILER V9.54   MAIN                                                                  12/10/2026 17:17:16 PAGE 4   
+
+ 178   2                      LCD_ShowNum(1, 13, dac, 4);
+ 179   2                      LCD_ShowVolt(2, 4,  vi);
+ 180   2                      LCD_ShowNum(2, 13, adc, 4);
+ 181   2      
+ 182   2                      delay_ms(100);
+ 183   2              }
+ 184   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    528    ----
+   CONSTANT SIZE    =     34    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     13       4
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

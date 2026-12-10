@@ -1,5 +1,5 @@
-"..\output\main.obj",
-"..\output\Delay.obj",
-"..\output\Display.obj" 
-TO "..\output\Project" 
-PRINT("..\listing\Project.m51") RAMSIZE(256) 
+"..\Output\LCD1602.obj",
+"..\Output\main.obj",
+"..\Output\Delay.obj" 
+TO "..\Output\project" 
+PRINT("..\Listings\project.m51") RAMSIZE(256) 

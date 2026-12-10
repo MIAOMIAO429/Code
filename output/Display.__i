@@ -1,1 +1,0 @@
-"..\Hardware\Display.c" OPTIMIZE (8,SPEED) BROWSE INCDIR(..\..\Code;..\Hardware) DEBUG OBJECTEXTEND PRINT(..\listing\Display.lst) OBJECT(..\output\Display.obj)
